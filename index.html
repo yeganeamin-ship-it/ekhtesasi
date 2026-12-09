@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>اختساسی</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   html,body{margin:0;height:100%;background:#FBF6EC;color:#141414;font-family:system-ui,-apple-system,Tahoma,sans-serif}
   body{display:flex;align-items:center;justify-content:center;text-align:center}
@@ -24,6 +25,11 @@
 // این صفحه فقط ورودی ثابت است: آدرس فعلی اختساسی را از url.json می‌خواند و همان‌جا می‌رود.
 // بخش‌های ?… و #… (اطلاعات ورود تلگرام و کد دعوت) دست‌نخورده منتقل می‌شوند.
 (function () {
+  // رنگ نوار بالا و پس‌زمینه را همین‌جا به تلگرام می‌گوییم تا بعد از رفتن به آدرس اصلی هم بماند
+  try {
+    var tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#FBF6EC'); tg.setBackgroundColor('#FBF6EC'); if (tg.setBottomBarColor) tg.setBottomBarColor('#FBF6EC'); }
+  } catch (e) {}
   function fail() {
     document.getElementById('wait').style.display = 'none';
     document.getElementById('err').style.display = 'block';
