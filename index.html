@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>اختساسی</title>
+<style>
+  html,body{margin:0;height:100%;background:#FBF6EC;color:#141414;font-family:system-ui,-apple-system,Tahoma,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:24px}
+  .spin{width:36px;height:36px;margin:0 auto 16px;border:3px solid #141414;border-top-color:#F6C343;border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  button{font:inherit;font-weight:700;padding:10px 22px;border:2px solid #141414;border-radius:10px;background:#F6C343;box-shadow:3px 3px 0 #141414}
+  #err{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div id="wait"><div class="spin"></div>در حال باز کردن اختساسی…</div>
+  <div id="err"><p>اختساسی الان در دسترس نیست. چند لحظه‌ی دیگر دوباره امتحان کنید.</p><button onclick="location.reload()">دوباره</button></div>
+</div>
+<script>
+// این صفحه فقط ورودی ثابت است: آدرس فعلی اختساسی را از url.json می‌خواند و همان‌جا می‌رود.
+// بخش‌های ?… و #… (اطلاعات ورود تلگرام و کد دعوت) دست‌نخورده منتقل می‌شوند.
+(function () {
+  function fail() {
+    document.getElementById('wait').style.display = 'none';
+    document.getElementById('err').style.display = 'block';
+  }
+  var ctrl = 'AbortController' in window ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); fail(); }, 10000);
+  fetch('url.json?t=' + Date.now(), { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      clearTimeout(timer);
+      var u = String(d.url || '');
+      if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u)) return fail();
+      location.replace(u + '/' + location.search + location.hash);
+    })
+    .catch(function () { clearTimeout(timer); fail(); });
+})();
+</script>
+</body>
+</html>
